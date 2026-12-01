@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a sticky header with four tabs; the library and waiting list share one poster grid, stats and backup are separate panels. */
+:root{
+  --bg:#eceff4; --surface:#ffffff; --surface2:#f3f5f9; --field:#f6f7fb;
+  --ink:#161a28; --muted:#586078; --line:#dadfe8;
+  --accent:#0b7d76; --accent-ink:#ffffff; --star:#d98a00; --danger:#c42f48;
+  --c-foreign:#2a5cc4; --c-arabic:#1b7f46; --c-anime:#b8307f; --c-turkish:#c4402b; --c-indian:#7a45c8;
+  --shadow:0 1px 2px rgba(20,26,45,.06),0 6px 18px rgba(20,26,45,.06);
+  --font-display:'Reem Kufi','IBM Plex Sans Arabic',Tahoma,sans-serif;
+  --font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1118; --surface:#171b26; --surface2:#1f2431; --field:#1b202c;
+    --ink:#e8ebf3; --muted:#9aa2b8; --line:#2b3142;
+    --accent:#3cc6bb; --accent-ink:#052321; --star:#f0b13a; --danger:#ff7088;
+    --c-foreign:#7ba4ff; --c-arabic:#52cf88; --c-anime:#f580c4; --c-turkish:#ff8f78; --c-indian:#b996ff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1118; --surface:#171b26; --surface2:#1f2431; --field:#1b202c;
+  --ink:#e8ebf3; --muted:#9aa2b8; --line:#2b3142;
+  --accent:#3cc6bb; --accent-ink:#052321; --star:#f0b13a; --danger:#ff7088;
+  --c-foreign:#7ba4ff; --c-arabic:#52cf88; --c-anime:#f580c4; --c-turkish:#ff8f78; --c-indian:#b996ff;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 var(--font-body)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.cat-foreign{--cat:var(--c-foreign)}
+.cat-arabic{--cat:var(--c-arabic)}
+.cat-anime{--cat:var(--c-anime)}
+.cat-turkish{--cat:var(--c-turkish)}
+.cat-indian{--cat:var(--c-indian)}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
+.brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.brand h1{font:700 27px/1.2 var(--font-display);letter-spacing:.01em}
+.brand h1::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-inline-start:6px}
+.brand p{font-size:13px;color:var(--muted);white-space:nowrap}
+.tabs{display:flex;gap:2px;order:3;width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap;border-radius:8px 8px 0 0}
+.tab small{margin-inline-start:6px;font-size:12px;background:var(--surface2);color:var(--muted);padding:1px 7px;border-radius:99px;font-variant-numeric:tabular-nums}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);font-weight:600}
+.tab.on::after{content:"";position:absolute;inset-inline:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+.top-actions{display:flex;gap:8px;margin-inline-start:auto}
+@media (min-width:860px){
+  .tabs{order:0;width:auto;margin-inline-start:8px}
+  .top-actions{margin-inline-start:auto}
+}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 15px;border:1px solid var(--line);background:var(--surface);border-radius:9px;cursor:pointer;font-weight:500;line-height:1.4}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.btn.danger-fill{background:var(--danger);color:#fff;border-color:transparent;font-weight:600}
+.btn.sm{padding:5px 11px;font-size:13.5px}
+.icon-btn{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);background:var(--surface);border-radius:9px;cursor:pointer;color:var(--ink)}
+.icon-btn:hover{background:var(--surface2)}
+
+main{padding-block:22px 64px}
+.page-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.page-head h2{font:600 24px/1.3 var(--font-display)}
+.page-head p{color:var(--muted);font-size:13.5px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.toolbar input[type=search]{flex:1 1 220px;min-width:0}
+.toolbar select{flex:0 1 150px;min-width:0}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--field)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+textarea{min-height:76px;resize:vertical}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+.fchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border:1px solid var(--line);background:var(--surface);border-radius:99px;cursor:pointer;font-weight:500}
+.fchip small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fchip.on small{color:inherit;opacity:.75}
+.gpick{display:flex;flex-wrap:wrap;gap:7px}
+.gpick label{margin:0;cursor:pointer}
+.gpick input{position:absolute;opacity:0;width:1px;height:1px}
+.gpick span{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--field);font-size:13.5px;font-weight:500;color:var(--ink)}
+.gpick label:has(input:checked) span{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.gpick label:has(input:focus-visible) span{outline:2px solid var(--accent);outline-offset:2px}
+.rowb.g{grid-template-columns:96px 1fr 30px}
+.panel.gp{margin-top:16px}
+.fchip[class*="cat-"]:not(.on)::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cat)}
+
+/* characters */
+.avatar{position:relative;display:inline-block;flex:0 0 auto;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--surface2);box-shadow:var(--shadow)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar .ph{font-size:26px}
+.avatar.sm{width:36px;height:36px;box-shadow:none}
+.avatar.sm .ph{font-size:16px}
+.avatar.lg{width:84px;height:84px}
+.avatar.lg .ph{font-size:34px}
+.cast-rows{display:grid;gap:10px}
+.cast-row{display:flex;gap:10px;align-items:center}
+.cast-fields{flex:1;min-width:0;display:grid;gap:6px}
+.cast-add{justify-self:start}
+.cast-list{display:flex;flex-wrap:wrap;gap:8px}
+.cast-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;border:1px solid var(--line);background:var(--surface);border-radius:99px;cursor:pointer;font-weight:500}
+.cast-chip:hover{background:var(--surface2)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px;margin-top:12px}
+.cbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;border:0;background:none;cursor:pointer;text-align:center;min-width:0;border-radius:10px}
+.cbtn:hover{background:var(--surface2)}
+.cbtn strong{font-weight:600;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cbtn small{color:var(--muted);font-size:12px;margin-top:-4px}
+.char-head{display:flex;align-items:center;gap:14px;margin:12px 0 16px}
+.char-head h3{font:600 22px/1.3 var(--font-display);overflow-wrap:anywhere}
+.grid.in{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.card-meta.st{color:var(--accent);font-weight:600}
+.char-rate{max-width:260px;margin-bottom:16px}
+.cast-fields .c-rate{max-width:200px}
+.cast-chip .score{font-size:13px}
+.cbtn .score{font-size:12.5px;margin-top:-3px}
+.card-open .poster .badge{inset-inline-start:auto;inset-inline-end:8px}
+.char-head .btn{margin-inline-start:auto}
+.pick-bar{position:sticky;top:-16px;z-index:2;display:flex;justify-content:space-between;gap:8px;padding:10px 0;margin-top:-6px;background:var(--surface)}
+.pick-list{display:grid;gap:6px;margin-top:10px}
+.pick-row{display:grid;grid-template-columns:22px 42px minmax(0,1fr);gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--field)}
+.pick-row:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--field))}
+.pick-row input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.pick-row strong{display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.4}
+.pick-row small{color:var(--muted)}
+/* poster grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:20px 16px}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
+.card{display:flex;flex-direction:column;gap:8px;min-width:0}
+.card-open{display:block;width:100%;padding:0;border:0;background:none;text-align:start;cursor:pointer;min-width:0}
+.poster{position:relative;display:block;aspect-ratio:2/3;max-width:100%;border-radius:11px;overflow:hidden;background:var(--surface2);box-shadow:var(--shadow);transition:transform .18s ease}
+.card-open:hover .poster{transform:translateY(-3px)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{display:grid;place-items:center;width:100%;height:100%;font:700 46px var(--font-display);color:var(--cat);background:color-mix(in srgb,var(--cat) 15%,var(--surface2))}
+.badge{position:absolute;top:8px;inset-inline-start:8px;display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 8px;border-radius:99px;background:rgba(10,12,20,.78);color:#fff;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.badge svg{color:#f5b73d}
+.card-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.card-meta{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.chip{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--cat);background:color-mix(in srgb,var(--cat) 14%,transparent)}
+.card .chip{align-self:flex-start}
+
+.empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:56px 16px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
+.empty h3{font:600 20px var(--font-display);color:var(--ink)}
+.empty p{max-width:42ch}
+
+/* dialogs */
+dialog{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(8,10,16,.55)}
+dialog form{display:flex;flex-direction:column;min-height:0;flex:1}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlg-head h2{font:600 20px var(--font-display)}
+.dlg-body{padding:16px 18px;overflow:auto;flex:1;display:grid;grid-auto-rows:max-content;gap:14px;align-content:start;min-height:0}
+.seg{flex:0 0 auto;min-height:44px}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.field label,.lbl{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.img-row{display:flex;gap:12px;align-items:flex-start}
+.img-row .grow{flex:1;min-width:0}
+.prev{flex:0 0 58px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--surface2);border:1px solid var(--line)}
+.prev img{width:100%;height:100%;object-fit:cover;display:block}
+.prev .ph{font-size:24px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--field)}
+.seg label{flex:1;margin:0;cursor:pointer;text-align:center}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;padding:8px 10px;color:var(--ink);font-weight:500}
+.seg label:has(input:checked) span{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+#item-form[data-status="waiting"] .only-watched,
+#item-form[data-status="waiting"] .only-watching,
+#item-form[data-status="waiting"] .not-waiting{display:none}
+#item-form[data-status="watched"] .only-waiting,
+#item-form[data-status="watched"] .only-watching{display:none}
+#item-form[data-status="watching"] .only-watched,
+#item-form[data-status="watching"] .only-waiting{display:none}
+.card-meta.prog{color:var(--accent);font-weight:600}
+.err{color:var(--danger);font-size:13.5px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+.detail{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px}
+@media (max-width:520px){.detail{grid-template-columns:110px minmax(0,1fr);gap:14px}}
+.detail .poster{box-shadow:var(--shadow)}
+.detail h3{font:600 23px/1.35 var(--font-display);overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.tag{padding:1px 10px;border-radius:99px;font-size:12.5px;background:var(--surface2);color:var(--muted);font-weight:500}
+.facts{display:grid;gap:4px;font-size:14px}
+.facts b{font-weight:600}
+.facts .star{color:var(--star);display:inline-flex;vertical-align:-2px;margin-inline-end:3px}
+.note-block{grid-column:1/-1;display:grid;gap:12px}
+.note-block div{background:var(--surface2);border-radius:10px;padding:10px 12px}
+.note-block .lbl{margin-bottom:2px}
+.note-block p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* stats */
+.stat-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.pseg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.pseg button{border:0;background:none;padding:7px 18px;cursor:pointer;font-weight:500}
+.pseg button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.nav{display:flex;align-items:center;gap:8px}
+.nav strong{min-width:150px;text-align:center;font-weight:600}
+.nav .icon-btn{width:34px;height:34px}
+.nav .icon-btn:disabled{opacity:.35;cursor:default}
+.flip svg{transform:scaleX(-1)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font:600 30px/1.2 var(--font-display);font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.panel h3{font:600 17px var(--font-display);margin-bottom:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.plot{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;align-items:end;height:160px;border-bottom:1px solid var(--line)}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;min-width:0}
+.bar{width:100%;max-width:36px;border-radius:5px 5px 0 0;background:var(--accent)}
+.bar.zero{background:var(--line);border-radius:0}
+.val{font-size:11px;line-height:1.1;color:var(--muted);font-variant-numeric:tabular-nums}
+.labs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin-top:6px}
+.labs span{font-size:11px;color:var(--muted);text-align:center;white-space:nowrap;overflow:visible;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.dense .val{display:none}}
+.rowb{display:grid;grid-template-columns:52px 1fr 30px;gap:10px;align-items:center;margin-bottom:10px}
+.rowb:last-child{margin-bottom:0}
+.track{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--cat);border-radius:99px}
+.rowb b{font-variant-numeric:tabular-nums;text-align:end}
+.tops{display:grid;gap:10px}
+.top-item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center}
+.thumb{aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--surface2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{font-size:18px}
+.top-item strong{display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.4}
+.top-item small{color:var(--muted)}
+.score{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-variant-numeric:tabular-nums}
+.score svg{color:var(--star)}
+.muted{color:var(--muted)}
+
+/* backup */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.cards2{grid-template-columns:1fr}}
+.panel p{margin-bottom:12px;color:var(--muted)}
+.panel .btn{margin-top:2px}
+.note-box{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--surface2);color:var(--muted);font-size:14px}
+.danger-zone{margin-top:16px;border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+
+#toast{position:fixed;inset-inline:16px;bottom:18px;margin-inline:auto;width:fit-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:50;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* imdb search + rewatch */
+.imdb-box{display:grid;gap:6px;margin-top:-4px}
+.sugg-note{font-size:12.5px;color:var(--muted)}
+.sugg-list{display:grid;gap:2px;max-height:290px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.sugg-list:empty{display:none}
+.sugg-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:5px 6px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:start}
+.sugg-row:hover,.sugg-row:focus-visible{background:var(--surface2)}
+.sugg-row strong{display:block;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.sugg-row small{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.sugg-row .thumb{width:38px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;font-size:inherit}
+.cast-btns{display:flex;gap:8px;flex-wrap:wrap}
+#cast-sugg{display:grid;gap:8px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+#cast-sugg[hidden]{display:none}
+.cs-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cs-head>div{display:flex;gap:6px;flex-wrap:wrap}
+#cast-sugg .pick-list{max-height:300px;overflow:auto;margin-top:0}
+#cast-sugg .pick-row small{display:block}
+.rw-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.rw-list li{display:flex;align-items:center;gap:8px}
+.rw-list small{color:var(--muted)}
+.rw-list .icon-btn{width:28px;height:28px;margin-inline-start:auto}
+.note-block .rw-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:none;padding:0}
+.rw-add input{width:auto;flex:0 1 170px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><h1>مكتبتي</h1><p id="brand-sub"></p></div>
+    <nav class="tabs" aria-label="الأقسام">
+      <button class="tab" data-act="tab" data-v="library">المكتبة <small id="n-lib">0</small></button>
+      <button class="tab" data-act="tab" data-v="now">أتابعه حالياً <small id="n-now">0</small></button>
+      <button class="tab" data-act="tab" data-v="waiting">المنتظرة <small id="n-wait">0</small></button>
+      <button class="tab" data-act="tab" data-v="stats">الإحصائيات</button>
+      <button class="tab" data-act="tab" data-v="backup">النسخ الاحتياطي</button>
+    </nav>
+    <div class="top-actions">
+      <button class="btn primary" data-act="add">+ إضافة عمل</button>
+      <button class="icon-btn" data-act="theme" aria-label="تبديل المظهر">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="panel-lib">
+    <div class="page-head"><h2 id="lib-title">المكتبة</h2><p id="lib-count"></p></div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="ابحث بالاسم أو الشخصيات أو الملاحظات" aria-label="بحث">
+      <select id="f-kind-filter" aria-label="النوع">
+        <option value="all">كل الأنواع</option>
+        <option value="movie">أفلام</option>
+        <option value="series">مسلسلات</option>
+      </select>
+      <select id="f-year-filter" aria-label="سنة المشاهدة"><option value="all">كل السنوات</option></select>
+      <button type="button" class="btn" id="chars-btn" data-act="chars">الشخصيات</button>
+      <select id="sort" aria-label="الترتيب">
+        <option value="recent">الأحدث</option>
+        <option value="name">الاسم</option>
+        <option value="rating">الأعلى تقييماً</option>
+      </select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="التصنيف"></div>
+    <div class="chips" id="gchips" role="group" aria-label="الجانر"></div>
+    <div id="grid"></div>
+  </section>
+
+  <section id="panel-stats" hidden>
+    <div class="page-head"><h2>الإحصائيات</h2><p>حسب تاريخ المشاهدة</p></div>
+    <div class="stat-bar">
+      <div class="pseg" role="group" aria-label="الفترة">
+        <button data-act="period" data-v="week">أسبوع</button>
+        <button data-act="period" data-v="month">شهر</button>
+        <button data-act="period" data-v="year">سنة</button>
+      </div>
+      <div class="nav">
+        <button class="icon-btn" data-act="nav" data-v="-1" aria-label="الفترة السابقة"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <strong id="period-label"></strong>
+        <button class="icon-btn flip" id="nav-next" data-act="nav" data-v="1" aria-label="الفترة التالية"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <div id="stats-body"></div>
+  </section>
+
+  <section id="panel-backup" hidden>
+    <div class="page-head"><h2>النسخ الاحتياطي</h2><p>تصدير واستيراد ملف JSON</p></div>
+    <div id="backup-body"></div>
+  </section>
+</main>
+
+<!-- add / edit -->
+<dialog id="form-dlg" aria-labelledby="form-title">
+  <form id="item-form" data-status="watched" novalidate>
+    <div class="dlg-head"><h2 id="form-title">إضافة عمل</h2><button type="button" class="icon-btn" data-act="close" aria-label="إغلاق"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="dlg-body">
+      <div class="seg" role="radiogroup" aria-label="مكان الإضافة">
+        <label><input type="radio" name="status" value="watched" checked><span>تمت مشاهدته</span></label>
+        <label><input type="radio" name="status" value="watching"><span>أتابعه حالياً</span></label>
+        <label><input type="radio" name="status" value="waiting"><span>منتظر</span></label>
+      </div>
+      <div class="field"><label for="f-title">اسم العمل</label><input id="f-title" maxlength="200" autocomplete="off"><p class="hint">عند الاتصال بالإنترنت تظهر اقتراحات من TMDB وIMDb وTVmaze وiTunes أثناء الكتابة (بالعربي أو الإنجليزي)، اختر منها لتعبئة الاسم والصورة والتصنيف والجانر تلقائياً.</p><details class="hint" style="margin-top:6px"><summary>إعدادات البحث (مفتاح TMDB)</summary><div style="display:flex;gap:8px;margin-top:6px"><input id="f-tmdbkey" dir="ltr" placeholder="TMDB API Key أو Read Access Token" autocomplete="off"><button type="button" class="btn sm" data-act="tmdb-save">حفظ</button></div><p class="hint">مجاني من themoviedb.org ← Settings ← API. يُحفظ في متصفحك فقط ولا يدخل في النسخة الاحتياطية. بدونه تعمل المصادر الثلاثة الأخرى.</p></details></div>
+      <div class="imdb-box" id="imdb-box" hidden><p class="sugg-note" id="imdb-note"></p><div class="sugg-list" id="imdb-list"></div></div>
+      <p class="hint" id="imdb-linked" hidden><span id="imdb-linked-t"></span> · <button type="button" class="linkbtn" data-act="imdb-unlink">إلغاء الربط</button></p>
+      <div class="img-row">
+        <div class="field grow"><label for="f-img">رابط الصورة</label><input id="f-img" type="text" inputmode="url" dir="ltr" placeholder="https://example.com/poster.jpg" autocomplete="off"></div>
+        <div class="prev" id="img-prev" aria-hidden="true"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="f-kind">النوع</label><select id="f-kind"><option value="series">مسلسل</option><option value="movie">فيلم</option></select></div>
+        <div class="field"><label for="f-cat">التصنيف</label><select id="f-cat"><option value="foreign">أجنبي</option><option value="arabic">عربي</option><option value="anime">أنمي</option><option value="turkish">تركي</option><option value="indian">هندي</option></select></div>
+      </div>
+      <div>
+        <span class="lbl">الجانر (اختر واحداً أو أكثر)</span>
+        <div class="gpick" id="f-genres" role="group" aria-label="الجانر"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="f-parts">عدد الأجزاء</label><input id="f-parts" type="number" min="1" max="999" step="1" value="1" inputmode="numeric"></div>
+        <div class="field only-watching"><label for="f-progress">وصلت إلى</label><input id="f-progress" maxlength="100" placeholder="مثال: الموسم 2 الحلقة 5" autocomplete="off"></div>
+        <div class="field only-watched"><label for="f-rating">التقييم من 10</label><input id="f-rating" type="number" min="0" max="10" step="0.5" placeholder="مثال: 8.5" inputmode="decimal"></div>
+        <div class="field only-waiting"><label for="f-release">موعد العرض المتوقع</label><input id="f-release" type="date"></div>
+      </div>
+      <div class="grid2 only-watched">
+        <div class="field"><label for="f-date">تاريخ المشاهدة</label><input id="f-date" type="date"></div>
+      </div>
+      <div class="field">
+        <span class="lbl">الشخصيات (الصورة والاسم)</span>
+        <div class="cast-rows" id="f-cast"></div>
+        <div class="cast-btns"><button type="button" class="btn sm cast-add" data-act="cast-add">+ إضافة شخصية</button><button type="button" class="btn sm" id="cast-suggest-btn" data-act="cast-suggest" hidden>اقتراح الشخصيات</button></div>
+        <div id="cast-sugg" hidden></div>
+        <p class="hint">الشخصية تُربط تلقائياً بكل الأعمال التي تحمل نفس الاسم.</p>
+        <datalist id="cast-names"></datalist>
+      </div>
+      <div class="field"><label for="f-notes">ملاحظات</label><textarea id="f-notes"></textarea></div>
+      <p class="err" id="form-err" role="alert" hidden></p>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn" data-act="close">إلغاء</button><button type="submit" class="btn primary">حفظ</button></div>
+  </form>
+</dialog>
+
+<!-- details -->
+<dialog id="detail-dlg" aria-label="تفاصيل العمل">
+  <div class="dlg-head"><h2>تفاصيل العمل</h2><button type="button" class="icon-btn" data-act="close" aria-label="إغلاق"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="dlg-body" id="detail-body"></div>
+  <div class="dlg-foot" id="detail-foot"></div>
+</dialog>
+
+<!-- characters -->
+<dialog id="char-dlg" aria-labelledby="char-title">
+  <div class="dlg-head"><h2 id="char-title">الشخصيات</h2><button type="button" class="icon-btn" data-act="close" aria-label="إغلاق"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="dlg-body">
+    <div id="char-dir"><div class="toolbar"><input type="search" id="char-q" placeholder="ابحث عن شخصية" aria-label="بحث عن شخصية" autocomplete="off"><select id="char-sort" aria-label="الترتيب"><option value="works">الأكثر أعمالاً</option><option value="rating">الأعلى تقييماً</option><option value="name">الاسم</option></select></div><div id="char-list"></div></div>
+    <div id="char-one" hidden></div>
+  </div>
+</dialog>
+<!-- confirm -->
+<dialog id="confirm-dlg" aria-labelledby="c-title">
+  <div class="dlg-head"><h2 id="c-title"></h2></div>
+  <div class="dlg-body"><p id="c-text"></p></div>
+  <div class="dlg-foot"><button type="button" class="btn" data-act="close">إلغاء</button><button type="button" class="btn danger-fill" id="c-ok"></button></div>
+</dialog>
+
+<!-- import -->
+<dialog id="import-dlg" aria-labelledby="i-title">
+  <div class="dlg-head"><h2 id="i-title">استيراد ملف</h2></div>
+  <div class="dlg-body"><p id="i-text"></p></div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" data-act="close">إلغاء</button>
+    <button type="button" class="btn danger" data-act="import-replace">استبدال كل شيء</button>
+    <button type="button" class="btn primary" data-act="import-merge">دمج مع مكتبتي</button>
+  </div>
+</dialog>
+
+<input type="file" id="file-in" accept="application/json,.json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='maktabati.v1', THEME_KEY='maktabati.theme', META_KEY='maktabati.meta';
+var CATS={foreign:'أجنبي',arabic:'عربي',anime:'أنمي',turkish:'تركي',indian:'هندي'};
+var KINDS={movie:'فيلم',series:'مسلسل'};
+var GENRES={comedy:'كوميدي',horror:'رعب',scifi:'خيال علمي',action:'أكشن',drama:'دراما',romance:'رومانسي',crime:'جريمة',mystery:'غموض',thriller:'إثارة وتشويق',fantasy:'فانتازيا',adventure:'مغامرة',supernatural:'خارق للطبيعة',family:'عائلي',history:'تاريخي',war:'حربي',sports:'رياضي',music:'موسيقي',school:'مدرسي',slice:'شريحة من الحياة',docu:'وثائقي',psych:'نفسي',social:'اجتماعي',medical:'طبي',political:'سياسي',legal:'قانوني',bio:'سيرة ذاتية',religious:'ديني',blackcomedy:'كوميديا سوداء',western:'ويسترن',mecha:'ميكا',isekai:'إيسيكاي',animation:'رسوم متحركة'};
+var S={items:[],tab:'library',cat:'all',genre:'all',kind:'all',year:'all',q:'',sort:'recent',period:'month',offset:0,editing:null,openId:null,pending:null,confirmCb:null};
+var meta={lastExport:'',changes:0};
+var migrated=false;
+S.charKey=null;S.charQ='';S.charSort='works';S.charPick=false;S.pickSel={};S.pickQ='';S.charRatings={};S.pendingRatings=null;
+var CR_KEY='maktabati.charRatings';
+
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ckey(n){return String(n||'').trim().replace(/\s+/g,' ').toLowerCase()}
+function rt(v){return (v===''||v==null||isNaN(+v))?null:Math.max(0,Math.min(10,Math.round(+v*2)/2))}
+function normCast(a){
+  var seen={},out=[];
+  (Array.isArray(a)?a:[]).forEach(function(c){
+    if(!c||typeof c!=='object')return;
+    var name=String(c.name==null?'':c.name).trim().replace(/\s+/g,' ').slice(0,80);
+    var k=ckey(name);
+    if(!k||seen[k])return;
+    seen[k]=1;out.push({name:name,img:String(c.img||'').trim(),rating:rt(c.rating)});
+  });
+  return out;
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function parseYmd(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function fmt(d,o){return d.toLocaleDateString('ar-EG-u-nu-latn',o)}
+function fmtDate(s){var d=parseYmd(s);return d?fmt(d,{day:'numeric',month:'long',year:'numeric'}):''}
+function num(n){return String(n).replace(/\.0$/,'')}
+function partsLabel(n){return n===1?'جزء واحد':n===2?'جزءان':n<=10?n+' أجزاء':n+' جزءاً'}
+
+var STAR='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+
+/* ---------- storage ---------- */
+function normalize(o){
+  if(!o||typeof o!=='object')return null;
+  var title=String(o.title==null?'':o.title).trim();
+  if(!title)return null;
+  var status=(o.status==='waiting'||o.status==='watching')?o.status:'watched';
+  var r=(o.rating===''||o.rating==null||isNaN(+o.rating))?null:Math.max(0,Math.min(10,Math.round(+o.rating*2)/2));
+  var cast=normCast(o.cast), notes=String(o.notes||''), legacy=String(o.characters||'').trim();
+  if(legacy){migrated=true;notes=(notes?notes+'\n\n':'')+'ملاحظات عن الشخصيات:\n'+legacy}
+  return {
+    id:String(o.id||uid()), title:title.slice(0,200), img:String(o.img||'').trim(),
+    kind:o.kind==='movie'?'movie':'series', cat:CATS[o.cat]?o.cat:'foreign',
+    genres:(Array.isArray(o.genres)?o.genres:[]).filter(function(g,ix,a){return GENRES[g]&&a.indexOf(g)===ix}),
+    parts:Math.max(1,Math.min(999,parseInt(o.parts,10)||1)), rating:r,
+    notes:notes, cast:cast, status:status, progress:String(o.progress||'').trim().slice(0,100),
+    date:parseYmd(o.date)?o.date:'', release:parseYmd(o.release)?o.release:'',
+    rewatches:status==='watched'?(Array.isArray(o.rewatches)?o.rewatches:[]).filter(function(d){return parseYmd(d)}).sort():[],
+    imdbId:/^tt\d+$/.test(String(o.imdbId||''))?String(o.imdbId):'',
+    tmdbRef:/^(movie|tv)\/\d+$/.test(String(o.tmdbRef||''))?String(o.tmdbRef):'',
+    addedAt:+o.addedAt||Date.now()
+  };
+}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))S.items=a.map(normalize).filter(Boolean)}}catch(e){}
+  try{var m=JSON.parse(localStorage.getItem(META_KEY)||'{}');meta.lastExport=m.lastExport||'';meta.changes=+m.changes||0}catch(e){}
+  try{var cr=JSON.parse(localStorage.getItem(CR_KEY)||'{}');Object.keys(cr).forEach(function(k){var v=rt(cr[k]);if(v!=null)S.charRatings[ckey(k)]=v})}catch(e){}
+  if(migrated){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}}
+}
+function saveRatings(){
+  meta.changes++;
+  try{localStorage.setItem(CR_KEY,JSON.stringify(S.charRatings));saveMeta()}
+  catch(e){toast('تعذر الحفظ التلقائي في هذا المتصفح. صدّر نسخة احتياطية الآن.')}
+}
+function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}}
+function save(){
+  meta.changes++;
+  try{localStorage.setItem(KEY,JSON.stringify(S.items));saveMeta();return true}
+  catch(e){toast('تعذر الحفظ التلقائي في هذا المتصفح. صدّر نسخة احتياطية الآن.');return false}
+}
+
+/* ---------- toast & dialogs ---------- */
+var toastT;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2800)}
+function openDlg(id){var d=$(id);if(!d.open)d.showModal()}
+function closeDlg(d){if(d&&d.open)d.close()}
+$$('dialog').forEach(function(d){d.addEventListener('click',function(e){if(e.target===d)d.close()})});
+function ask(title,text,okLabel,cb){$('#c-title').textContent=title;$('#c-text').textContent=text;$('#c-ok').textContent=okLabel;S.confirmCb=cb;openDlg('#confirm-dlg')}
+
+/* ---------- lists ---------- */
+function base(){var st={waiting:'waiting',now:'watching'}[S.tab]||'watched';return S.items.filter(function(i){return i.status===st})}
+function filtered(){
+  var a=base();
+  if(S.cat!=='all')a=a.filter(function(i){return i.cat===S.cat});
+  if(S.kind!=='all')a=a.filter(function(i){return i.kind===S.kind});
+  if(S.year!=='all')a=a.filter(function(i){return watches(i).some(function(w){return String(w.date).slice(0,4)===S.year})});
+  if(S.genre!=='all')a=a.filter(function(i){return i.genres.indexOf(S.genre)>-1});
+  var q=S.q.trim().toLowerCase();
+  if(q)a=a.filter(function(i){return (i.title+' '+i.cast.map(function(c){return c.name}).join(' ')+' '+i.notes+' '+i.genres.map(function(g){return GENRES[g]}).join(' ')).toLowerCase().indexOf(q)>-1});
+  var useDate=S.tab==='library';
+  a.sort(function(x,y){
+    if(S.sort==='name')return x.title.localeCompare(y.title,'ar');
+    if(S.sort==='rating'){var rx=x.rating==null?-1:x.rating,ry=y.rating==null?-1:y.rating;return ry-rx||y.addedAt-x.addedAt}
+    if(useDate){var dx=lastWatch(x),dy=lastWatch(y);if(dx!==dy)return dx<dy?1:-1}
+    return y.addedAt-x.addedAt;
+  });
+  return a;
+}
+function posterHtml(i){
+  if(!i.img)return '<span class="ph cat-'+i.cat+'" aria-hidden="true">'+esc(Array.from(i.title)[0]||'؟')+'</span>';
+  return '<img src="'+esc(i.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-title="'+esc(i.title)+'" data-cat="'+i.cat+'">';
+}
+document.addEventListener('error',function(e){
+  var t=e.target;
+  if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.cat){
+    var s=document.createElement('span');
+    s.className='ph cat-'+t.dataset.cat;
+    s.setAttribute('aria-hidden','true');
+    s.textContent=Array.from(t.dataset.title||'؟')[0]||'؟';
+    t.replaceWith(s);
+  }
+},true);
+
+function cardHtml(i){
+  var waiting=i.status==='waiting';
+  var meta2=KINDS[i.kind]+' · '+partsLabel(i.parts);
+  var extra=waiting&&i.release?'<span class="card-meta">يُعرض '+esc(fmtDate(i.release))+'</span>':'';
+  if(i.status==='watching'&&i.progress)extra='<span class="card-meta prog">'+esc(i.progress)+'</span>';
+  if(i.status==='watched'&&i.rewatches.length)extra='<span class="card-meta prog">شوهد '+timesLabel(i.rewatches.length+1)+'</span>';
+  var badge=i.status==='watched'&&i.rating!=null?'<span class="badge">'+STAR+num(i.rating)+'</span>':'';
+  return '<article class="card cat-'+i.cat+'">'+
+    '<button class="card-open" data-act="open" data-id="'+esc(i.id)+'" aria-label="'+esc(i.title)+'">'+
+      '<span class="poster">'+posterHtml(i)+badge+'</span>'+
+      '<span class="card-title">'+esc(i.title)+'</span>'+
+      '<span class="card-meta">'+meta2+'</span>'+extra+
+    '</button>'+
+    '<span class="chip">'+CATS[i.cat]+'</span>'+
+    (waiting?'<button class="btn sm" data-act="tonow" data-id="'+esc(i.id)+'">بدأت المشاهدة</button>':'')+
+    (i.status==='watching'?'<button class="btn sm" data-act="towatch" data-id="'+esc(i.id)+'">أنهيته</button>':'')+
+  '</article>';
+}
+
+function renderLib(){
+  var em={
+    library:['المكتبة','مكتبتك فارغة','أضف أول عمل تابعته مع صورته وتقييمك وملاحظاتك.'],
+    now:['أتابعه حالياً','لا تتابع شيئاً الآن','أضف الأعمال التي تشاهدها هذه الأيام وسجّل أين وصلت فيها.'],
+    waiting:['الأعمال المنتظرة','لا توجد أعمال منتظرة','أضف الأفلام والمسلسلات والأنميات التي تنتظر عرضها أو تريد مشاهدتها لاحقاً.']
+  }[S.tab]||[];
+  var all=base();
+  $('#lib-title').textContent=em[0];
+  var ys={};all.forEach(function(i){watches(i).forEach(function(w){var y=String(w.date).slice(0,4);if(/^\d{4}$/.test(y))ys[y]=1})});
+  var yl=Object.keys(ys).sort().reverse();
+  if(S.year!=='all'&&!ys[S.year])S.year='all';
+  var ysel=$('#f-year-filter');
+  ysel.innerHTML='<option value="all">كل السنوات</option>'+yl.map(function(y){return '<option value="'+y+'">'+y+'</option>'}).join('');
+  ysel.value=S.year;ysel.hidden=!yl.length;
+  var list=filtered();
+  $('#lib-count').textContent=all.length?(list.length===all.length?all.length+' عمل':list.length+' من '+all.length):'';
+  var chips=[['all','الكل',all.length]].concat(Object.keys(CATS).map(function(k){return [k,CATS[k],all.filter(function(i){return i.cat===k}).length]}));
+  $('#chips').innerHTML=chips.map(function(c){
+    return '<button class="fchip'+(c[0]!=='all'?' cat-'+c[0]:'')+(S.cat===c[0]?' on':'')+'" data-act="cat" data-v="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'">'+c[1]+'<small>'+c[2]+'</small></button>';
+  }).join('');
+  var gc=Object.keys(GENRES).map(function(k){return [k,GENRES[k],all.filter(function(i){return i.genres.indexOf(k)>-1}).length]});
+  $('#gchips').innerHTML=[['all','كل الجانرات',all.length]].concat(gc).map(function(c){
+    return '<button class="fchip'+(S.genre===c[0]?' on':'')+'" data-act="genre" data-v="'+c[0]+'" aria-pressed="'+(S.genre===c[0])+'">'+c[1]+'<small>'+c[2]+'</small></button>';
+  }).join('');
+  var g=$('#grid');
+  if(!all.length){
+    g.innerHTML='<div class="empty"><h3>'+em[1]+'</h3><p>'+em[2]+'</p><button class="btn primary" data-act="add">+ إضافة عمل</button></div>';
+  }else if(!list.length){
+    g.innerHTML='<div class="empty"><h3>لا نتائج مطابقة</h3><p>غيّر البحث أو التصفية لتظهر الأعمال.</p><button class="btn" data-act="clear">إزالة التصفية</button></div>';
+  }else{
+    g.className='grid';
+    g.innerHTML=list.map(cardHtml).join('');
+    return;
+  }
+  g.className='';
+}
+
+/* ---------- stats ---------- */
+function getRange(){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth(),start,end,label,n,labels=[],bucket;
+  if(S.period==='week'){
+    var diff=(now.getDay()+1)%7;
+    start=new Date(y,m,now.getDate()-diff+S.offset*7);
+    end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+7);
+    var last=new Date(start.getFullYear(),start.getMonth(),start.getDate()+6);
+    label=fmt(start,{day:'numeric',month:'short'})+' – '+fmt(last,{day:'numeric',month:'short'});
+    n=7;
+    for(var k=0;k<7;k++)labels.push(fmt(new Date(start.getFullYear(),start.getMonth(),start.getDate()+k),{weekday:'short'}));
+    bucket=function(d){return Math.round((d-start)/86400000)};
+  }else if(S.period==='month'){
+    start=new Date(y,m+S.offset,1);
+    end=new Date(start.getFullYear(),start.getMonth()+1,1);
+    label=fmt(start,{month:'long',year:'numeric'});
+    n=new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
+    for(var j=1;j<=n;j++)labels.push(j===1||j%5===0?String(j):'');
+    bucket=function(d){return d.getDate()-1};
+  }else{
+    start=new Date(y+S.offset,0,1);
+    end=new Date(y+S.offset+1,0,1);
+    label=String(start.getFullYear());
+    n=12;
+    for(var q=0;q<12;q++)labels.push(fmt(new Date(2000,q,1),{month:'short'}));
+    bucket=function(d){return d.getMonth()};
+  }
+  return {start:start,end:end,label:label,n:n,labels:labels,bucket:bucket};
+}
+function renderStats(){
+  $$('[data-act="period"]').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.period)});
+  var r=getRange();
+  $('#period-label').textContent=r.label;
+  $('#nav-next').disabled=S.offset>=0;
+  var ev=[];
+  S.items.forEach(function(i){
+    if(i.status!=='watched')return;
+    watches(i).forEach(function(w){var d=parseYmd(w.date);if(d&&d>=r.start&&d<r.end)ev.push({i:i,d:d,re:w.re})});
+  });
+  var body=$('#stats-body');
+  var allW=S.items.filter(function(i){return i.status==='watched'});
+  if(!ev.length){
+    body.innerHTML='<div class="empty"><h3>لا أعمال في هذه الفترة</h3><p>'+(allW.length?'جرّب فترة أخرى، أو تأكد أن الأعمال لها تاريخ مشاهدة.':'أضف أعمالاً إلى المكتبة وستظهر إحصائياتها هنا.')+'</p></div>';
+    return;
+  }
+  var items=ev.map(function(e){return e.i});
+  var reCount=ev.filter(function(e){return e.re}).length;
+  var movies=items.filter(function(i){return i.kind==='movie'}).length;
+  var seen={},uniq=items.filter(function(i){if(seen[i.id])return false;seen[i.id]=1;return true});
+  var rated=uniq.filter(function(i){return i.rating!=null});
+  var avg=rated.length?num((rated.reduce(function(s,i){return s+i.rating},0)/rated.length).toFixed(1)):'—';
+  var parts=items.reduce(function(s,i){return s+i.parts},0);
+  var counts=[];for(var k=0;k<r.n;k++)counts.push(0);
+  ev.forEach(function(e){var b=r.bucket(e.d);if(b>=0&&b<r.n)counts[b]++});
+  var max=Math.max.apply(null,counts)||1;
+  var dense=r.n>12;
+  var cols=counts.map(function(c,i){
+    var h=c?Math.max(5,Math.round(c/max*108)):2;
+    return '<div class="col" title="'+esc((r.labels[i]||String(i+1))+': '+c)+'">'+(c?'<span class="val">'+c+'</span>':'')+'<div class="bar'+(c?'':' zero')+'" style="height:'+h+'px"></div></div>';
+  }).join('');
+  var labs=r.labels.map(function(l){return '<span>'+esc(l)+'</span>'}).join('');
+  var catRows=Object.keys(CATS).map(function(k){
+    var c=items.filter(function(i){return i.cat===k}).length;
+    return '<div class="rowb cat-'+k+'"><span>'+CATS[k]+'</span><div class="track"><div class="fill" style="width:'+(c/items.length*100)+'%"></div></div><b>'+c+'</b></div>';
+  }).join('');
+  var tops=rated.slice().sort(function(a,b){return b.rating-a.rating||(lastWatch(b)>lastWatch(a)?1:-1)}).slice(0,5).map(function(i){
+    return '<div class="top-item cat-'+i.cat+'"><span class="thumb">'+posterHtml(i)+'</span><span><strong>'+esc(i.title)+'</strong><small>'+KINDS[i.kind]+' · '+CATS[i.cat]+'</small></span><span class="score">'+STAR+num(i.rating)+'</span></div>';
+  }).join('');
+  var gcount=Object.keys(GENRES).map(function(k){return [k,items.filter(function(i){return i.genres.indexOf(k)>-1}).length]}).filter(function(x){return x[1]>0}).sort(function(a,b){return b[1]-a[1]}).slice(0,8);
+  var genreRows=gcount.length?gcount.map(function(x){
+    return '<div class="rowb g"><span>'+GENRES[x[0]]+'</span><div class="track"><div class="fill" style="width:'+(x[1]/items.length*100)+'%;background:var(--accent)"></div></div><b>'+x[1]+'</b></div>';
+  }).join(''):'<p class="muted">لم تحدد جانرات لأعمال هذه الفترة.</p>';
+  body.innerHTML=
+    '<div class="tiles">'+
+      '<div class="tile"><b>'+items.length+'</b><span>مرة مشاهدة</span></div>'+
+      '<div class="tile"><b>'+reCount+'</b><span>منها إعادة مشاهدة</span></div>'+
+      '<div class="tile"><b>'+movies+'</b><span>فيلم</span></div>'+
+      '<div class="tile"><b>'+(items.length-movies)+'</b><span>مسلسل</span></div>'+
+      '<div class="tile"><b>'+avg+'</b><span>متوسط التقييم</span></div>'+
+      '<div class="tile"><b>'+parts+'</b><span>مجموع الأجزاء</span></div>'+
+    '</div>'+
+    '<div class="panel"><h3>المشاهدات حسب '+(S.period==='year'?'الشهر':'اليوم')+'</h3>'+
+      '<div class="'+(dense?'dense':'')+'"><div class="plot" style="--n:'+r.n+'">'+cols+'</div><div class="labs" style="--n:'+r.n+'">'+labs+'</div></div></div>'+
+    '<div class="two">'+
+      '<div class="panel"><h3>حسب التصنيف</h3>'+catRows+'</div>'+
+      '<div class="panel"><h3>الأعلى تقييماً</h3>'+(tops?'<div class="tops">'+tops+'</div>':'<p class="muted">لا توجد تقييمات في هذه الفترة.</p>')+'</div>'+
+    '</div>'+
+    '<div class="panel gp"><h3>حسب الجانر</h3>'+genreRows+'</div>';
+}
+
+/* ---------- backup ---------- */
+function renderBackup(){
+  var last=meta.lastExport?fmtDate(meta.lastExport.slice(0,10)):'لم تُصدَّر نسخة بعد';
+  $('#backup-body').innerHTML=
+    '<div class="cards2">'+
+      '<div class="panel"><h3>تصدير</h3><p>يحفظ ملف JSON فيه كل أعمالك ('+S.items.length+' عمل) لتحتفظ به أو تنقله إلى جهاز آخر.</p><button class="btn primary" data-act="export">تصدير ملف JSON</button></div>'+
+      '<div class="panel"><h3>استيراد</h3><p>اختر ملفاً صدّرته سابقاً. يمكنك دمجه مع مكتبتك الحالية أو استبدالها به.</p><button class="btn" data-act="pick-import">اختيار ملف JSON</button></div>'+
+    '</div>'+
+    '<div class="note-box">آخر تصدير: <b>'+esc(last)+'</b> · تغييرات منذ آخر تصدير: <b>'+meta.changes+'</b><br>البيانات تُحفظ داخل هذا المتصفح فقط وعلى هذا الملف تحديداً. إذا مسحت بيانات المتصفح أو نقلت الملف إلى مكان آخر فقد تختفي، فصدّر نسخة بين وقت وآخر.</div>'+
+    '<div class="panel danger-zone"><h3>مسح كل البيانات</h3><p>يحذف كل الأعمال من هذا المتصفح. صدّر نسخة قبل ذلك إن أردت الاحتفاظ بها.</p><button class="btn danger" data-act="wipe">مسح كل شيء</button></div>';
+}
+function markExported(){
+  meta.lastExport=new Date().toISOString();meta.changes=0;saveMeta();
+  toast('تم تصدير '+S.items.length+' عمل');
+  if(S.tab==='backup')renderBackup();
+}
+function fallbackDownload(blob,name){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  markExported();
+}
+/* Called by the Android app after the user picked a location (ok=true) or cancelled (ok=false) */
+window.onNativeSaved=function(ok,msg){
+  if(ok){markExported()}else{toast(msg||'تم إلغاء التصدير')}
+};
+function doExport(){
+  var data={app:'مكتبتي',version:1,exportedAt:new Date().toISOString(),items:S.items,charRatings:S.charRatings};
+  var text=JSON.stringify(data,null,2),name='maktabati-'+today()+'.json';
+  var blob=new Blob([text],{type:'application/json'});
+  /* 1) Android app: system "save as" screen, the user picks the folder */
+  if(window.AndroidBridge&&typeof window.AndroidBridge.saveFile==='function'){
+    try{window.AndroidBridge.saveFile(name,text);return}catch(e){}
+  }
+  /* 2) Browsers that support the save dialog (Chrome / Edge on desktop) */
+  if(window.showSaveFilePicker){
+    window.showSaveFilePicker({suggestedName:name,types:[{description:'ملف JSON',accept:{'application/json':['.json']}}]})
+      .then(function(h){return h.createWritable().then(function(w){return w.write(blob).then(function(){return w.close()})})})
+      .then(markExported)
+      .catch(function(e){if(!e||e.name!=='AbortError')fallbackDownload(blob,name)});
+    return;
+  }
+  /* 3) Phone browsers: the share sheet lets you save to Files / Drive / any folder */
+  try{
+    var f=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){
+      navigator.share({files:[f],title:name}).then(markExported).catch(function(e){if(!e||e.name!=='AbortError')fallbackDownload(blob,name)});
+      return;
+    }
+  }catch(e){}
+  /* 4) Plain download */
+  fallbackDownload(blob,name);
+}
+function readImport(file){
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var j=JSON.parse(rd.result);
+      var arr=Array.isArray(j)?j:(j&&Array.isArray(j.items)?j.items:null);
+      if(!arr)throw new Error('format');
+      var items=arr.map(normalize).filter(Boolean);
+      if(!items.length){toast('الملف لا يحتوي على أعمال صالحة');return}
+      S.pending=items;
+      var pr={};if(j&&!Array.isArray(j)&&j.charRatings&&typeof j.charRatings==='object')Object.keys(j.charRatings).forEach(function(k){var v=rt(j.charRatings[k]);if(v!=null&&ckey(k))pr[ckey(k)]=v});
+      S.pendingRatings=pr;
+      $('#i-text').textContent='وُجد في الملف '+items.length+' عمل. الدمج يضيف الأعمال الجديدة ويتجاهل المكرر، والاستبدال يحذف مكتبتك الحالية ('+S.items.length+' عمل) ويضع محتوى الملف مكانها.';
+      openDlg('#import-dlg');
+    }catch(e){toast('تعذرت قراءة الملف. تأكد أنه ملف JSON صدّرته من هذا التطبيق')}
+  };
+  rd.onerror=function(){toast('تعذرت قراءة الملف')};
+  rd.readAsText(file);
+}
+function sig(i){return (i.title.toLowerCase()+'|'+i.kind+'|'+i.cat+'|'+i.status)}
+function doImport(mode){
+  var items=S.pending||[];
+  if(mode==='replace'){S.items=items}
+  else{
+    var ids={},sigs={},added=0;
+    S.items.forEach(function(i){ids[i.id]=1;sigs[sig(i)]=1});
+    items.forEach(function(i){if(ids[i.id]||sigs[sig(i)])return;ids[i.id]=1;sigs[sig(i)]=1;S.items.push(i);added++});
+    toast('تمت إضافة '+added+' عمل وتجاهل '+(items.length-added)+' مكرر');
+  }
+  if(mode==='replace')toast('تم استبدال المكتبة بـ '+items.length+' عمل');
+  var pr=S.pendingRatings||{};
+  if(mode==='replace')S.charRatings=pr;else Object.keys(pr).forEach(function(k){if(!(k in S.charRatings))S.charRatings[k]=pr[k]});
+  S.pendingRatings=null;saveRatings();
+  S.pending=null;save();closeDlg($('#import-dlg'));render();
+}
+
+/* ---------- characters ---------- */
+function allChars(){
+  var m={},order=[];
+  S.items.forEach(function(it){(it.cast||[]).forEach(function(c){
+    var k=ckey(c.name);
+    if(!m[k]){m[k]={key:k,name:c.name,img:'',cat:it.cat,works:[]};order.push(k)}
+    if(!m[k].img&&c.img)m[k].img=c.img;
+    m[k].works.push(it);
+  })});
+  return order.map(function(k){return m[k]});
+}
+function avatarHtml(name,img,cat,size){
+  var inner=img?'<img src="'+esc(img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-title="'+esc(name)+'" data-cat="'+cat+'">':'<span class="ph cat-'+cat+'" aria-hidden="true">'+esc(Array.from(name)[0]||'؟')+'</span>';
+  return '<span class="avatar'+(size?' '+size:'')+'">'+inner+'</span>';
+}
+var STLAB={watched:'شاهدته',watching:'أتابعه حالياً',waiting:'منتظر'};
+function renderChars(){
+  var list=allChars(),one=null;
+  if(S.charKey){one=list.filter(function(c){return c.key===S.charKey})[0]||null;if(!one)S.charKey=null}
+  $('#char-dir').hidden=!!one;$('#char-one').hidden=!one;
+  if(one&&S.charPick){renderPicker(one);return}
+  if(one){
+    var ws=one.works.slice().sort(function(x,y){return y.addedAt-x.addedAt});
+    $('#char-one').innerHTML='<button type="button" class="btn sm" data-act="charback">رجوع لكل الشخصيات</button>'+
+      '<div class="char-head">'+avatarHtml(one.name,one.img,one.cat,'lg')+'<div><h3>'+esc(one.name)+'</h3><p class="muted">'+one.works.length+' '+(one.works.length===1?'عمل':'أعمال')+'</p></div><button type="button" class="btn primary sm" data-act="pick">+ إضافة أعمال</button></div>'+
+      '<div class="field char-rate"><label for="char-rate">تقييمي العام للشخصية من 10</label><input id="char-rate" type="number" min="0" max="10" step="0.5" inputmode="decimal" placeholder="مثال: 9" value="'+(S.charRatings[one.key]==null?'':S.charRatings[one.key])+'"></div>'+
+      '<div class="grid in">'+ws.map(function(i){
+        var ce=i.cast.filter(function(c){return ckey(c.name)===one.key})[0],bd=ce&&ce.rating!=null?'<span class="badge" title="تقييمها في هذا العمل">'+STAR+num(ce.rating)+'</span>':'';
+        return '<article class="card cat-'+i.cat+'"><button class="card-open" data-act="open" data-id="'+esc(i.id)+'" aria-label="'+esc(i.title)+'"><span class="poster">'+posterHtml(i)+bd+'</span><span class="card-title">'+esc(i.title)+'</span><span class="card-meta">'+KINDS[i.kind]+' · '+partsLabel(i.parts)+'</span><span class="card-meta st">'+STLAB[i.status]+'</span></button><button type="button" class="btn sm" data-act="cast-remove" data-id="'+esc(i.id)+'">إزالة من العمل</button></article>';
+      }).join('')+'</div>';
+    return;
+  }
+  var q=ckey(S.charQ);
+  var f=list.filter(function(c){return !q||c.key.indexOf(q)>-1}).sort(function(a,b){
+    if(S.charSort==='name')return a.name.localeCompare(b.name,'ar');
+    if(S.charSort==='rating'){var ra=S.charRatings[a.key],rb=S.charRatings[b.key];ra=ra==null?-1:ra;rb=rb==null?-1:rb;return rb-ra||b.works.length-a.works.length}
+    return b.works.length-a.works.length||a.name.localeCompare(b.name,'ar')});
+  $('#char-list').innerHTML=!list.length?
+    '<div class="empty"><h3>لا توجد شخصيات بعد</h3><p>أضف الشخصيات (الصورة والاسم) عند إضافة أو تعديل أي عمل، وستظهر هنا مرتبطة بأعمالها.</p></div>':
+    !f.length?'<div class="empty"><h3>لا نتائج</h3><p>جرّب اسماً آخر.</p></div>':
+    '<div class="cgrid">'+f.map(function(c){
+      return '<button type="button" class="cbtn" data-act="char" data-v="'+esc(c.key)+'">'+avatarHtml(c.name,c.img,c.cat)+'<strong>'+esc(c.name)+'</strong>'+(S.charRatings[c.key]!=null?'<span class="score">'+STAR+num(S.charRatings[c.key])+'</span>':'')+'<small>'+c.works.length+' '+(c.works.length===1?'عمل':'أعمال')+'</small></button>';
+    }).join('')+'</div>';
+}
+function curChar(){return allChars().filter(function(c){return c.key===S.charKey})[0]||null}
+function renderPicker(one){
+  var n=Object.keys(S.pickSel).length;
+  $('#char-one').innerHTML='<div class="pick-bar"><button type="button" class="btn sm" data-act="pickback">رجوع</button><button type="button" class="btn primary sm" id="pick-done" data-act="pickdone"'+(n?'':' disabled')+'>إضافة'+(n?' ('+n+')':'')+'</button></div>'+
+    '<div class="char-head">'+avatarHtml(one.name,one.img,one.cat,'lg')+'<div><h3>'+esc(one.name)+'</h3><p class="muted">اختر الأعمال التي مثّل فيها</p></div></div>'+
+    '<input type="search" id="pick-q" placeholder="ابحث في أعمالك" aria-label="بحث في الأعمال" autocomplete="off" value="'+esc(S.pickQ)+'"><div class="pick-list" id="pick-list"></div>';
+  renderPickList();
+}
+function renderPickList(){
+  var one=curChar();if(!one)return;
+  var q=S.pickQ.trim().toLowerCase();
+  var a=S.items.filter(function(i){return !i.cast.some(function(c){return ckey(c.name)===one.key})&&(!q||i.title.toLowerCase().indexOf(q)>-1)}).sort(function(x,y){return y.addedAt-x.addedAt});
+  $('#pick-list').innerHTML=a.length?a.map(function(i){
+    return '<label class="pick-row cat-'+i.cat+'"><input type="checkbox" class="pick-cb" value="'+esc(i.id)+'"'+(S.pickSel[i.id]?' checked':'')+'><span class="thumb">'+posterHtml(i)+'</span><span><strong>'+esc(i.title)+'</strong><small>'+KINDS[i.kind]+' · '+CATS[i.cat]+' · '+STLAB[i.status]+'</small></span></label>';
+  }).join(''):'<div class="empty"><h3>لا توجد أعمال لإضافتها</h3><p>'+(q?'لا نتائج بهذا الاسم.':'كل أعمالك مضافة لهذه الشخصية بالفعل.')+'</p></div>';
+}
+function renderChars_dirOnly(){/* directory refreshes when opened again; nothing to redraw in the single view */}
+function openChars(key){
+  S.charKey=key||null;S.charPick=false;
+  if(!key){S.charQ='';$('#char-q').value=''}
+  renderChars();openDlg('#char-dlg');
+}
+/* cast editor in the form */
+function castRowHtml(c){
+  return '<div class="cast-row"><span class="c-prev">'+avatarHtml(c.name||'؟',c.img,'foreign','sm')+'</span>'+
+    '<div class="cast-fields"><input class="c-name" list="cast-names" maxlength="80" placeholder="اسم الشخصية" autocomplete="off" value="'+esc(c.name||'')+'" aria-label="اسم الشخصية">'+
+    '<input class="c-img" type="text" inputmode="url" dir="ltr" placeholder="رابط الصورة" autocomplete="off" value="'+esc(c.img||'')+'" aria-label="رابط صورة الشخصية">'+
+    '<input class="c-rate" type="number" min="0" max="10" step="0.5" inputmode="decimal" placeholder="تقييمها في هذا العمل /10" value="'+(c.rating==null?'':c.rating)+'" aria-label="تقييم الشخصية في هذا العمل من 10"></div>'+
+    '<button type="button" class="icon-btn" data-act="cast-del" aria-label="حذف الشخصية"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>';
+}
+function addCastRow(c,focus){
+  var d=document.createElement('div');d.innerHTML=castRowHtml(c||{});
+  var row=d.firstChild;$('#f-cast').appendChild(row);
+  if(focus)row.querySelector('.c-name').focus();
+}
+function setCast(a){$('#f-cast').innerHTML='';(a||[]).forEach(function(c){addCastRow(c)})}
+function getCast(){
+  return normCast($$('#f-cast .cast-row').map(function(r){return {name:r.querySelector('.c-name').value,img:r.querySelector('.c-img').value,rating:r.querySelector('.c-rate').value}}));
+}
+function fillCastNames(){
+  $('#cast-names').innerHTML=allChars().map(function(c){return '<option value="'+esc(c.name)+'"></option>'}).join('');
+}
+function refreshCastPrev(row){
+  var n=row.querySelector('.c-name').value.trim(),u=row.querySelector('.c-img').value.trim();
+  row.querySelector('.c-prev').innerHTML=avatarHtml(n||'؟',u,$('#f-cat').value||'foreign','sm');
+}
+
+/* ---------- form ---------- */
+function buildGenres(){
+  $('#f-genres').innerHTML=Object.keys(GENRES).map(function(k){return '<label><input type="checkbox" value="'+k+'"><span>'+GENRES[k]+'</span></label>'}).join('');
+}
+function setGenres(a){$$('#f-genres input').forEach(function(c){c.checked=a.indexOf(c.value)>-1})}
+function getGenres(){return $$('#f-genres input:checked').map(function(c){return c.value})}
+function setFormStatus(v){$('#item-form').dataset.status=v;var r=document.querySelector('input[name="status"][value="'+v+'"]');if(r)r.checked=true}
+function updatePreview(){
+  var u=$('#f-img').value.trim();
+  var c=$('#f-cat').value,t=$('#f-title').value.trim()||'؟';
+  $('#img-prev').innerHTML=u?'<img src="'+esc(u)+'" alt="" referrerpolicy="no-referrer" data-title="'+esc(t)+'" data-cat="'+c+'">':'<span class="ph cat-'+c+'">'+esc(Array.from(t)[0])+'</span>';
+}
+function openForm(item,opts){
+  opts=opts||{};
+  var it=item||{};
+  S.editing=item?item.id:null;
+  $('#form-title').textContent=opts.toWatched?'نقل إلى المكتبة':(item?'تعديل العمل':'إضافة عمل');
+  var st=opts.toWatched?'watched':(item?item.status:({waiting:'waiting',now:'watching'}[S.tab]||'watched'));
+  setFormStatus(st);
+  $('#f-title').value=it.title||'';
+  $('#f-img').value=it.img||'';
+  $('#f-kind').value=it.kind||'series';
+  $('#f-cat').value=it.cat||(S.cat!=='all'?S.cat:'foreign');
+  setGenres(it.genres||[]);
+  $('#f-parts').value=it.parts||1;
+  $('#f-rating').value=it.rating==null?'':it.rating;
+  $('#f-date').value=it.date||today();
+  $('#f-release').value=it.release||'';
+  $('#f-progress').value=it.progress||'';
+  setCast(it.cast||[]);fillCastNames();
+  $('#f-notes').value=it.notes||'';
+  $('#form-err').hidden=true;
+  S.link=(it.imdbId||it.tmdbRef)?{imdb:it.imdbId||'',tmdb:it.tmdbRef||'',s:null}:null;
+  clearTimeout(sugT);sugSeq++;$('#imdb-box').hidden=true;$('#cast-sugg').hidden=true;updateImdbUI();
+  updatePreview();
+  closeDlg($('#detail-dlg'));
+  openDlg('#form-dlg');
+  if(!item)$('#f-title').focus();
+}
+function submitForm(e){
+  e.preventDefault();
+  var title=$('#f-title').value.trim();
+  var err=$('#form-err');
+  if(!title){err.textContent='اكتب اسم العمل أولاً.';err.hidden=false;$('#f-title').focus();return}
+  var rv=$('#f-rating').value.trim();
+  if(rv!==''&&(isNaN(+rv)||+rv<0||+rv>10)){err.textContent='التقييم يجب أن يكون بين 0 و 10.';err.hidden=false;$('#f-rating').focus();return}
+  var status=document.querySelector('input[name="status"]:checked').value;
+  var old=S.editing?S.items.find(function(i){return i.id===S.editing}):null;
+  var rec=normalize({
+    id:old?old.id:uid(), title:title, img:$('#f-img').value, kind:$('#f-kind').value, cat:$('#f-cat').value,
+    genres:getGenres(), parts:$('#f-parts').value, rating:rv, notes:$('#f-notes').value, cast:getCast(),
+    status:status, date:status==='watched'?($('#f-date').value||today()):'', release:status==='waiting'?$('#f-release').value:'', progress:status==='watching'?$('#f-progress').value:'',
+    addedAt:old?old.addedAt:Date.now(),
+    rewatches:old?old.rewatches:[], imdbId:S.link?S.link.imdb:'', tmdbRef:S.link?S.link.tmdb:''
+  });
+  if(old)S.items[S.items.indexOf(old)]=rec;else S.items.push(rec);
+  save();
+  closeDlg($('#form-dlg'));
+  var target={waiting:'waiting',watching:'now'}[status]||'library';
+  if(S.tab!==target)S.tab=target;
+  if(S.cat!=='all'&&S.cat!==rec.cat)S.cat='all';
+  if(S.genre!=='all'&&rec.genres.indexOf(S.genre)<0)S.genre='all';
+  render();
+  toast(old?'تم حفظ التعديل':'تمت الإضافة');
+}
+
+/* ---------- detail ---------- */
+function openDetail(id){
+  var i=S.items.find(function(x){return x.id===id});
+  if(!i)return;
+  S.openId=id;
+  var waiting=i.status==='waiting';
+  var facts=[];
+  if(i.status==='watched'&&i.rating!=null)facts.push('<div><span class="star">'+STAR+'</span><b>'+num(i.rating)+'</b> من 10</div>');
+  facts.push('<div>عدد الأجزاء: <b>'+i.parts+'</b></div>');
+  if(i.status==='watching'&&i.progress)facts.push('<div>وصلت إلى: <b>'+esc(i.progress)+'</b></div>');
+  if(i.status==='watched'&&i.date)facts.push('<div>شوهد في: <b>'+esc(fmtDate(i.date))+'</b></div>');
+  if(i.status==='watched'&&i.rewatches.length)facts.push('<div>عدد مرات المشاهدة: <b>'+(i.rewatches.length+1)+'</b></div>');
+  if(waiting&&i.release)facts.push('<div>موعد العرض: <b>'+esc(fmtDate(i.release))+'</b></div>');
+  var notes='';
+  if(i.cast.length){var dir={};allChars().forEach(function(c){dir[c.key]=c});
+    notes+='<div><span class="lbl">الشخصيات</span><div class="cast-list">'+i.cast.map(function(c){var k=ckey(c.name),img=c.img||(dir[k]&&dir[k].img)||'';return '<button type="button" class="cast-chip" data-act="char" data-v="'+esc(k)+'">'+avatarHtml(c.name,img,i.cat,'sm')+'<span>'+esc(c.name)+'</span>'+(c.rating!=null?'<span class="score">'+STAR+num(c.rating)+'</span>':'')+'</button>'}).join('')+'</div></div>'}
+  if(i.status==='watched'){
+    notes+='<div><span class="lbl">سجل المشاهدة</span><ul class="rw-list">'+
+      (i.date?'<li><span>'+esc(fmtDate(i.date))+'</span><small>المشاهدة الأولى</small></li>':'')+
+      i.rewatches.map(function(d,ix){return '<li><span>'+esc(fmtDate(d))+'</span><small>إعادة مشاهدة</small><button type="button" class="icon-btn" data-act="rw-del" data-id="'+esc(id)+'" data-i="'+ix+'" aria-label="حذف هذه المشاهدة"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></li>'}).join('')+
+      '</ul><div class="rw-add"><input type="date" id="rw-date" value="'+today()+'" max="'+today()+'" aria-label="تاريخ المشاهدة الجديدة"><button type="button" class="btn sm primary" data-act="rw-add" data-id="'+esc(id)+'">+ شاهدته مرة أخرى</button></div></div>';
+  }
+  if(i.notes)notes+='<div><span class="lbl">ملاحظات</span><p>'+esc(i.notes)+'</p></div>';
+  $('#detail-body').innerHTML=
+    '<div class="detail cat-'+i.cat+'"><span class="poster">'+posterHtml(i)+'</span><div>'+
+      '<h3>'+esc(i.title)+'</h3>'+
+      '<div class="tags"><span class="chip">'+CATS[i.cat]+'</span><span class="tag">'+KINDS[i.kind]+'</span>'+(waiting?'<span class="tag">منتظر</span>':'')+(i.status==='watching'?'<span class="tag">أتابعه حالياً</span>':'')+i.genres.map(function(g){return '<span class="tag">'+GENRES[g]+'</span>'}).join('')+'</div>'+
+      '<div class="facts">'+facts.join('')+'</div></div>'+
+      (notes?'<div class="note-block">'+notes+'</div>':'')+
+    '</div>';
+  $('#detail-foot').innerHTML=
+    '<button class="btn danger" data-act="delete" data-id="'+esc(id)+'">حذف</button>'+
+    (waiting?'<button class="btn" data-act="tonow" data-id="'+esc(id)+'">بدأت المشاهدة</button><button class="btn" data-act="towatch" data-id="'+esc(id)+'">شاهدته</button>':'')+
+    (i.status==='watching'?'<button class="btn" data-act="towatch" data-id="'+esc(id)+'">أنهيته</button>':'')+
+    '<button class="btn primary" data-act="edit" data-id="'+esc(id)+'">تعديل</button>';
+  openDlg('#detail-dlg');
+}
+
+/* ---------- theme ---------- */
+function applyTheme(t){if(t)document.documentElement.dataset.theme=t}
+function toggleTheme(){
+  var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  var next=cur==='dark'?'light':'dark';
+  applyTheme(next);
+  try{localStorage.setItem(THEME_KEY,next)}catch(e){}
+}
+
+/* ---------- render ---------- */
+function render(){
+  var cnt=function(s){return S.items.filter(function(i){return i.status===s}).length};
+  var w=cnt('watched');
+  $('#n-lib').textContent=w;$('#n-now').textContent=cnt('watching');$('#n-wait').textContent=cnt('waiting');
+  $('#brand-sub').textContent=w+' عمل في المكتبة';
+  $('#chars-btn').textContent='الشخصيات ('+allChars().length+')';
+  $$('.tab').forEach(function(b){var on=b.dataset.v===S.tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+  var lib=S.tab!=='stats'&&S.tab!=='backup';
+  $('#panel-lib').hidden=!lib;$('#panel-stats').hidden=S.tab!=='stats';$('#panel-backup').hidden=S.tab!=='backup';
+  if(lib)renderLib();else if(S.tab==='stats')renderStats();else renderBackup();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');
+  if(!t)return;
+  var act=t.dataset.act,v=t.dataset.v,id=t.dataset.id;
+  switch(act){
+    case 'tab':S.tab=v;if(v!=='stats'&&v!=='backup'){S.cat='all';S.genre='all'}render();window.scrollTo(0,0);break;
+    case 'tonow':
+      var w2=S.items.find(function(i){return i.id===id});if(!w2)break;
+      w2.status='watching';w2.release='';save();closeDlg($('#detail-dlg'));render();toast('نُقل «'+w2.title+'» إلى أتابعه حالياً');
+      break;
+    case 'add':openForm(null);break;
+    case 'cat':S.cat=v;renderLib();break;
+    case 'genre':S.genre=v;renderLib();break;
+    case 'clear':S.cat='all';S.genre='all';S.kind='all';S.year='all';S.q='';$('#q').value='';$('#f-kind-filter').value='all';renderLib();break;
+    case 'open':closeDlg($('#char-dlg'));openDetail(id);break;
+    case 'chars':openChars(null);break;
+    case 'char':closeDlg($('#detail-dlg'));openChars(v);break;
+    case 'charback':S.charKey=null;S.charPick=false;renderChars();break;
+    case 'pick':S.charPick=true;S.pickSel={};S.pickQ='';renderChars();break;
+    case 'pickback':S.charPick=false;renderChars();break;
+    case 'pickdone':
+      var pc=curChar(),ids=Object.keys(S.pickSel);if(!pc||!ids.length)break;
+      ids.forEach(function(x){var w3=S.items.find(function(i){return i.id===x});if(w3)w3.cast.push({name:pc.name,img:pc.img,rating:null})});
+      save();S.charPick=false;render();renderChars();toast('أُضيف '+ids.length+(ids.length===1?' عمل':' أعمال')+' إلى «'+pc.name+'»');
+      break;
+    case 'cast-remove':
+      var rc=curChar(),rw=S.items.find(function(i){return i.id===id});if(!rc||!rw)break;
+      ask('إزالة الشخصية من العمل','ستُزال «'+rc.name+'» من «'+rw.title+'» مع تقييمها في هذا العمل. العمل نفسه لن يُحذف.','إزالة',function(){
+        rw.cast=rw.cast.filter(function(c){return ckey(c.name)!==rc.key});save();render();renderChars();toast('تمت الإزالة')});
+      break;
+    case 'cast-add':addCastRow({},true);break;
+    case 'cast-del':var cr=t.closest('.cast-row');if(cr)cr.remove();break;
+    case 'edit':openForm(S.items.find(function(i){return i.id===id}));break;
+    case 'towatch':openForm(S.items.find(function(i){return i.id===id}),{toWatched:true});break;
+    case 'delete':
+      var it=S.items.find(function(i){return i.id===id});if(!it)break;
+      closeDlg($('#detail-dlg'));
+      ask('حذف العمل','سيُحذف «'+it.title+'» من مكتبتك نهائياً.','حذف',function(){S.items=S.items.filter(function(i){return i.id!==id});save();render();toast('تم الحذف')});
+      break;
+    case 'close':closeDlg(t.closest('dialog'));break;
+    case 'period':S.period=v;S.offset=0;renderStats();break;
+    case 'nav':S.offset=Math.min(0,S.offset+(+v));renderStats();break;
+    case 'export':doExport();break;
+    case 'pick-import':$('#file-in').click();break;
+    case 'import-merge':doImport('merge');break;
+    case 'import-replace':doImport('replace');break;
+    case 'wipe':
+      ask('مسح كل البيانات','سيُحذف كل شيء من هذا المتصفح ولا يمكن التراجع إلا باستيراد نسخة محفوظة.','مسح كل شيء',function(){S.items=[];meta.lastExport='';meta.changes=0;save();render();toast('تم مسح البيانات')});
+      break;
+    case 'imdb-pick':if(S.sugg&&S.sugg[+t.dataset.i])applyImdb(S.sugg[+t.dataset.i]);break;
+    case 'imdb-unlink':S.link=null;updateImdbUI();$('#cast-sugg').hidden=true;break;
+    case 'cast-suggest':loadCastSuggest();break;
+    case 'tmdb-save':saveTmdbKey();break;
+    case 'cs-all':$$('#cast-sugg .cs-cb').forEach(function(c){c.checked=true});break;
+    case 'cs-close':$('#cast-sugg').hidden=true;break;
+    case 'cs-add':addSuggestedCast();break;
+    case 'rw-add':rewatchAdd(id);break;
+    case 'rw-del':rewatchDel(id,+t.dataset.i);break;
+    case 'theme':toggleTheme();break;
+  }
+});
+$('#c-ok').addEventListener('click',function(){var cb=S.confirmCb;S.confirmCb=null;closeDlg($('#confirm-dlg'));if(cb)cb()});
+$('#item-form').addEventListener('submit',submitForm);
+$$('input[name="status"]').forEach(function(r){r.addEventListener('change',function(){setFormStatus(r.value)})});
+['#f-img','#f-cat','#f-title'].forEach(function(s){$(s).addEventListener('input',updatePreview)});
+$('#char-one').addEventListener('input',function(e){if(e.target.id==='pick-q'){S.pickQ=e.target.value;renderPickList()}});
+$('#char-one').addEventListener('change',function(e){
+  if(!e.target.classList.contains('pick-cb'))return;
+  if(e.target.checked)S.pickSel[e.target.value]=1;else delete S.pickSel[e.target.value];
+  var n=Object.keys(S.pickSel).length,b=$('#pick-done');
+  b.disabled=!n;b.textContent='إضافة'+(n?' ('+n+')':'');
+});
+$('#char-sort').addEventListener('change',function(e){S.charSort=e.target.value;renderChars()});
+$('#char-one').addEventListener('change',function(e){
+  if(e.target.id!=='char-rate'||!S.charKey)return;
+  var v=rt(e.target.value.trim());
+  if(v==null){delete S.charRatings[S.charKey];e.target.value=''}
+  else{S.charRatings[S.charKey]=v;e.target.value=v}
+  saveRatings();renderChars_dirOnly();toast('تم حفظ التقييم');
+});
+$('#char-q').addEventListener('input',function(e){S.charQ=e.target.value;renderChars()});
+$('#f-cast').addEventListener('input',function(e){var r=e.target.closest('.cast-row');if(r)refreshCastPrev(r)});
+$('#f-cast').addEventListener('change',function(e){
+  var r=e.target.closest('.cast-row');if(!r||!e.target.classList.contains('c-name'))return;
+  var imgIn=r.querySelector('.c-img'),k=ckey(e.target.value);
+  if(k&&!imgIn.value.trim()){var m=allChars().filter(function(c){return c.key===k&&c.img})[0];if(m){imgIn.value=m.img;refreshCastPrev(r)}}
+});
+$('#f-cast').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList.contains('c-name')){e.preventDefault();addCastRow({},true)}});
+$('#q').addEventListener('input',function(e){S.q=e.target.value;renderLib()});
+$('#f-kind-filter').addEventListener('change',function(e){S.kind=e.target.value;renderLib()});
+$('#f-year-filter').addEventListener('change',function(e){S.year=e.target.value;renderLib()});
+$('#sort').addEventListener('change',function(e){S.sort=e.target.value;renderLib()});
+$('#file-in').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)readImport(f);e.target.value=''});
+
+/* ---------- rewatch ---------- */
+function watches(i){var a=[];if(i.date)a.push({date:i.date,re:false});(i.rewatches||[]).forEach(function(d){a.push({date:d,re:true})});return a}
+function lastWatch(i){var m=i.date||'';(i.rewatches||[]).forEach(function(d){if(d>m)m=d});return m}
+function timesLabel(n){return n===2?'مرتين':n<=10?n+' مرات':n+' مرة'}
+function rewatchAdd(id){
+  var it=S.items.find(function(x){return x.id===id});if(!it)return;
+  var el=$('#rw-date'),d=el&&el.value?el.value:today();
+  if(!parseYmd(d)){toast('اختر تاريخاً صحيحاً');return}
+  if(d>today()){toast('لا يمكن تسجيل مشاهدة بتاريخ مستقبلي');return}
+  it.rewatches.push(d);it.rewatches.sort();
+  save();render();openDetail(id);toast('تم تسجيل المشاهدة');
+}
+function rewatchDel(id,ix){
+  var it=S.items.find(function(x){return x.id===id});if(!it||!it.rewatches[ix])return;
+  it.rewatches.splice(ix,1);save();render();openDetail(id);toast('تم حذف المشاهدة');
+}
+
+/* ---------- unified search: TMDB + IMDb + TVmaze + iTunes ---------- */
+var sugT=null,sugSeq=0,TK_KEY='maktabati.tmdbKey';
+S.link=null;S.sugg=[];S.cs=[];
+function tmdbKey(){try{return (localStorage.getItem(TK_KEY)||'').trim()}catch(e){return ''}}
+function saveTmdbKey(){var v=$('#f-tmdbkey').value.trim();try{if(v)localStorage.setItem(TK_KEY,v);else localStorage.removeItem(TK_KEY);toast(v?'تم حفظ مفتاح TMDB':'تم حذف المفتاح')}catch(e){toast('تعذر الحفظ في هذا المتصفح')}}
+function bigImg(u,h){return String(u||'').replace(/\._V1_.*\.(jpg|jpeg|png)$/i,'._V1_UY'+h+'.jpg').replace(/^http:/,'https:')}
+function fetchJson(url,ms,hdr){
+  var ctl=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},ms||7000),o={};
+  if(ctl)o.signal=ctl.signal;if(hdr)o.headers=hdr;
+  return fetch(url,o).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);return r.json()},function(e){clearTimeout(tm);throw e});
+}
+function tmdb(path,params){
+  var k=tmdbKey();if(!k)return Promise.reject(new Error('nokey'));
+  var u='https://api.themoviedb.org/3/'+path+'?'+(params||''),h=null;
+  if(k.length>40)h={Authorization:'Bearer '+k};else u+='&api_key='+encodeURIComponent(k);
+  return fetchJson(u,7000,h);
+}
+var TG={28:['action'],12:['adventure'],16:['animation'],35:['comedy'],80:['crime'],99:['docu'],18:['drama'],10751:['family'],14:['fantasy'],36:['history'],27:['horror'],10402:['music'],9648:['mystery'],10749:['romance'],878:['scifi'],53:['thriller'],10752:['war'],37:['western'],10759:['action','adventure'],10765:['scifi','fantasy'],10766:['drama'],10768:['war','political']};
+var TVG={drama:'drama',comedy:'comedy',action:'action',crime:'crime',horror:'horror',romance:'romance','science-fiction':'scifi',thriller:'thriller',mystery:'mystery',fantasy:'fantasy',adventure:'adventure',family:'family',history:'history',war:'war',music:'music',medical:'medical',legal:'legal',western:'western',anime:'animation'};
+var ITG={comedy:['comedy'],drama:['drama'],'action & adventure':['action','adventure'],thriller:['thriller'],horror:['horror'],romance:['romance'],'sci-fi & fantasy':['scifi','fantasy'],documentary:['docu'],'kids & family':['family'],anime:['animation']};
+var LANGS={arabic:'ar',turkish:'tr',hindi:'hi',tamil:'ta',telugu:'te',japanese:'ja'};
+function catOf(l,g){
+  if(l==='ar')return 'arabic';if(l==='tr')return 'turkish';
+  if(['hi','ta','te','ml','kn','bn','pa','mr','ur'].indexOf(l)>-1)return 'indian';
+  if(l==='ja'&&g.indexOf('animation')>-1)return 'anime';
+  return 'foreign';
+}
+function srcTmdb(q){
+  var lang=/[\u0600-\u06FF]/.test(q)?'ar':'en-US';
+  return tmdb('search/multi','include_adult=false&language='+lang+'&query='+encodeURIComponent(q)).then(function(j){
+    return (j.results||[]).filter(function(x){return x.media_type==='movie'||x.media_type==='tv'}).map(function(x){
+      var tv=x.media_type==='tv',g=[];
+      (x.genre_ids||[]).forEach(function(i){(TG[i]||[]).forEach(function(n){if(g.indexOf(n)<0)g.push(n)})});
+      return {t:tv?x.name:x.title,t2:tv?x.original_name:x.original_title,y:String((tv?x.first_air_date:x.release_date)||'').slice(0,4),k:tv?'series':'movie',img:x.poster_path?'https://image.tmdb.org/t/p/w500'+x.poster_path:'',tmdb:x.media_type+'/'+x.id,gen:g,cat:catOf(x.original_language,g),src:'TMDB'};
+    });
+  });
+}
+function imdbQuery(q){
+  var direct='https://v3.sg.media-imdb.com/suggestion/x/'+encodeURIComponent(q.toLowerCase())+'.json';
+  var routes=[
+    function(){return fetchJson(direct)},
+    function(){return fetchJson('https://corsproxy.io/?url='+encodeURIComponent(direct))},
+    function(){return fetchJson('https://api.allorigins.win/raw?url='+encodeURIComponent(direct))}
+  ];
+  function go(n){
+    if(n>=routes.length)return Promise.reject(new Error('imdb'));
+    return routes[n]().then(function(j){if(!j||!Array.isArray(j.d))throw new Error('bad');return j.d}).catch(function(){return go(n+1)});
+  }
+  return go(0);
+}
+function srcImdb(q){
+  return imdbQuery(q).then(function(d){
+    return d.filter(function(x){return /^tt\d+$/.test(x.id||'')&&x.l&&['videoGame','podcastSeries','tvEpisode','musicVideo'].indexOf(x.qid)<0}).map(function(x){
+      return {t:x.l,y:x.y?String(x.y):'',k:(x.qid==='tvSeries'||x.qid==='tvMiniSeries')?'series':'movie',img:x.i&&x.i.imageUrl?bigImg(x.i.imageUrl,450):'',imdb:x.id,s:x.s||'',gen:[],src:'IMDb'};
+    });
+  });
+}
+function srcTvmaze(q){
+  return fetchJson('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q)).then(function(a){
+    return a.map(function(r){var x=r.show||{},g=[];
+      (x.genres||[]).forEach(function(n){var m=TVG[String(n).toLowerCase()];if(m&&g.indexOf(m)<0)g.push(m)});
+      var im=x.image&&(x.image.original||x.image.medium)||'';
+      return {t:x.name,y:(x.premiered||'').slice(0,4),k:'series',img:im.replace(/^http:/,'https:'),imdb:(x.externals&&x.externals.imdb)||'',tv:x.id,gen:g,cat:catOf(LANGS[String(x.language||'').toLowerCase()],g),src:'TVmaze'};
+    }).filter(function(x){return x.t});
+  });
+}
+function srcItunes(q){
+  var bad=0;
+  function go(media,ent){return fetchJson('https://itunes.apple.com/search?limit=8&media='+media+'&entity='+ent+'&term='+encodeURIComponent(q)).then(function(j){return j.results||[]}).catch(function(){bad++;return []})}
+  function art(x){return String(x.artworkUrl100||'').replace('100x100bb','600x600bb')}
+  function itg(x){return (ITG[String(x.primaryGenreName||'').toLowerCase()]||[]).slice()}
+  return Promise.all([go('movie','movie'),go('tvShow','tvSeason')]).then(function(p){
+    if(bad===2)throw new Error('itunes');
+    var out=[],by={};
+    p[0].forEach(function(x){if(x.trackName)out.push({t:x.trackName,y:String(x.releaseDate||'').slice(0,4),k:'movie',img:art(x),gen:itg(x),src:'iTunes'})});
+    p[1].forEach(function(x){var n=String(x.artistName||'').trim(),y=String(x.releaseDate||'').slice(0,4);if(!n)return;
+      if(by[n]){if(y&&(!by[n].y||y<by[n].y))by[n].y=y;return}
+      by[n]={t:n,y:y,k:'series',img:art(x),gen:itg(x),src:'iTunes'};out.push(by[n]);});
+    return out;
+  });
+}
+var SRC=[['TMDB',srcTmdb],['IMDb',srcImdb],['TVmaze',srcTvmaze],['iTunes',srcItunes]];
+function nk(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F]/g,'').replace(/[أإآ]/g,'ا').replace(/[^\p{L}\p{N}]+/gu,'')}
+function same(a,b){
+  if(a.imdb&&b.imdb)return a.imdb===b.imdb;
+  if(a.k!==b.k)return false;
+  if(a.y&&b.y&&Math.abs(a.y-b.y)>1)return false;
+  var A=[nk(a.t),nk(a.t2)].filter(Boolean),B=[nk(b.t),nk(b.t2)].filter(Boolean);
+  return A.some(function(x){return B.indexOf(x)>-1});
+}
+function mergeRes(res){
+  var all=[];
+  res.forEach(function(L){(L||[]).forEach(function(r,rank){
+    var m=all.filter(function(x){return same(x,r)})[0];
+    if(!m){all.push({t:r.t,t2:r.t2||'',y:r.y||'',k:r.k,img:r.img||'',imdb:r.imdb||'',tmdb:r.tmdb||'',tv:r.tv||'',s:r.s||'',gen:(r.gen||[]).slice(),cat:r.cat||'',src:[r.src],rank:rank});return}
+    m.src.push(r.src);m.rank=Math.min(m.rank,rank);
+    ['t2','y','img','imdb','tmdb','tv','s','cat'].forEach(function(f){if(!m[f]&&r[f])m[f]=r[f]});
+    (r.gen||[]).forEach(function(g){if(m.gen.indexOf(g)<0)m.gen.push(g)});
+  })});
+  all.sort(function(a,b){return b.src.length-a.src.length||a.rank-b.rank});
+  return all.slice(0,12);
+}
+function hideImdb(){clearTimeout(sugT);sugSeq++;$('#imdb-box').hidden=true}
+function doImdbSearch(q){
+  var box=$('#imdb-box'),note=$('#imdb-note'),list=$('#imdb-list'),seq=++sugSeq,res=[],done=0,bad=[];
+  box.hidden=false;list.innerHTML='';
+  if(navigator.onLine===false){note.textContent='لا يوجد اتصال بالإنترنت. أكمل البيانات يدوياً.';return}
+  var act=SRC.filter(function(s){return s[0]!=='TMDB'||tmdbKey()});
+  note.textContent='جارٍ البحث في '+act.length+' مصادر…';
+  function draw(fin){
+    S.sugg=mergeRes(res);
+    list.innerHTML=S.sugg.map(function(x,ix){
+      var img=x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer">':'';
+      var sub=[x.y,KINDS[x.k],x.src.join(' + ')].filter(Boolean).join(' · ')+(x.t2&&nk(x.t2)!==nk(x.t)?' — '+esc(x.t2):'');
+      return '<button type="button" class="sugg-row" data-act="imdb-pick" data-i="'+ix+'"><span class="thumb">'+img+'</span><span><strong>'+esc(x.t)+'</strong><small>'+sub+'</small></span></button>';
+    }).join('');
+    note.textContent=fin?((S.sugg.length?'اختر العمل لتعبئة الاسم والصورة والتفاصيل تلقائياً':'لا نتائج في أي مصدر. أكمل البيانات يدوياً.')+(bad.length?' (تعذر الوصول إلى: '+bad.join('، ')+')':'')+(tmdbKey()?'':' · أضف مفتاح TMDB من إعدادات البحث لنتائج أكثر')):'جارٍ البحث… ('+done+'/'+act.length+')';
+  }
+  act.forEach(function(s){
+    s[1](q).then(function(a){res[SRC.indexOf(s)]=a},function(){bad.push(s[0])}).then(function(){
+      if(seq!==sugSeq)return;done++;draw(done===act.length);
+    });
+  });
+}
+function applyImdb(x){
+  $('#f-title').value=x.t;
+  $('#f-img').value=x.img||'';
+  $('#f-kind').value=x.k;
+  if(x.cat)$('#f-cat').value=x.cat;
+  if(x.gen.length)setGenres(x.gen);
+  var l=S.link={imdb:x.imdb,tmdb:x.tmdb,tv:x.tv,s:x.s};
+  hideImdb();updatePreview();updateImdbUI();
+  toast('تمت تعبئة البيانات');
+  if(tmdbKey()){
+    if(l.tmdb&&!l.imdb)tmdb(l.tmdb+'/external_ids').then(function(j){if(S.link===l&&j.imdb_id){l.imdb=j.imdb_id;updateImdbUI()}}).catch(function(){});
+    else if(l.imdb&&!l.tmdb)tmdb('find/'+l.imdb,'external_source=imdb_id').then(function(j){var r=(j.tv_results||[])[0],m=(j.movie_results||[])[0];if(S.link===l&&(r||m)){l.tmdb=(r?'tv/':'movie/')+(r||m).id;updateImdbUI()}}).catch(function(){});
+  }
+}
+function updateImdbUI(){
+  var l=S.link,on=!!(l&&(l.imdb||l.tmdb||l.tv));
+  $('#imdb-linked').hidden=!on;
+  if(on)$('#imdb-linked-t').textContent='مرتبط بـ '+[l.imdb&&'IMDb '+l.imdb,l.tmdb&&'TMDB'].filter(Boolean).join(' · ');
+  $('#cast-suggest-btn').hidden=!on;
+}
+function tvmazeCast(l){
+  var p=l.imdb?fetchJson('https://api.tvmaze.com/lookup/shows?imdb='+encodeURIComponent(l.imdb)).then(function(s){return s.id}):Promise.resolve(l.tv);
+  return p.then(function(id){return id?fetchJson('https://api.tvmaze.com/shows/'+id+'/cast'):[]}).then(function(arr){
+    return arr.map(function(c){
+      var ch=c.character||{},pe=c.person||{};
+      var im=(ch.image&&(ch.image.medium||ch.image.original))||(pe.image&&(pe.image.medium||pe.image.original))||'';
+      return {name:ch.name||pe.name||'',img:im.replace(/^http:/,'https:'),sub:pe.name?'الممثل: '+pe.name:''};
+    }).filter(function(c){return c.name});
+  });
+}
+function tmdbCast(l){
+  if(!l.tmdb||!tmdbKey())return Promise.resolve([]);
+  var tv=l.tmdb.indexOf('tv/')===0;
+  return tmdb(l.tmdb+(tv?'/aggregate_credits':'/credits'),'language=en-US').then(function(j){
+    return (j.cast||[]).slice(0,30).map(function(c){
+      var ch=tv?(c.roles&&c.roles[0]&&c.roles[0].character):c.character;
+      ch=String(ch||'').replace(/\s*\(.*?\)\s*/g,' ').split('/')[0].trim();
+      return {name:ch||c.name,img:c.profile_path?'https://image.tmdb.org/t/p/w185'+c.profile_path:'',sub:ch?'الممثل: '+c.name:'ممثل'};
+    }).filter(function(c){return c.name});
+  });
+}
+function imdbNames(im){
+  var get=(im.s!=null&&im.s!=='')?Promise.resolve(im.s):imdbQuery($('#f-title').value.trim()).then(function(d){
+    var m=d.filter(function(x){return x.id===im.id})[0];return m&&m.s?m.s:'';
+  });
+  return get.then(function(str){
+    var names=String(str).split(',').map(function(n){return n.trim()}).filter(Boolean);
+    return Promise.all(names.map(function(n){
+      return imdbQuery(n).then(function(d){
+        var ps=d.filter(function(x){return /^nm\d+$/.test(x.id||'')});
+        var m=ps.filter(function(x){return ckey(x.l)===ckey(n)})[0]||ps[0];
+        return {name:n,img:m&&m.i&&m.i.imageUrl?bigImg(m.i.imageUrl,300):'',sub:'ممثل'};
+      }).catch(function(){return {name:n,img:'',sub:'ممثل'}});
+    }));
+  });
+}
+function loadCastSuggest(){
+  var l=S.link,box=$('#cast-sugg');if(!l)return;
+  box.hidden=false;
+  if(navigator.onLine===false){box.innerHTML='<p class="err">لا يوجد اتصال بالإنترنت.</p>';return}
+  box.innerHTML='<p class="sugg-note">جارٍ جلب الشخصيات…</p>';
+  var series=$('#f-kind').value==='series',none=function(){return []};
+  Promise.all([series?tvmazeCast(l).catch(none):[],tmdbCast(l).catch(none)]).then(function(p){
+    var srcs=[p[0].length?'TVmaze':'',p[1].length?'TMDB':''].filter(Boolean),list=p[0].concat(p[1]);
+    if(list.length||!l.imdb)return {list:list,src:srcs.join(' + ')};
+    return imdbNames(l).then(function(l2){return {list:l2,src:'IMDb (أبرز الممثلين فقط)'}});
+  }).then(function(res){
+    var have={};getCast().forEach(function(c){have[ckey(c.name)]=1});
+    var seen={};
+    S.cs=res.list.filter(function(c){var k=ckey(c.name);if(!k||have[k]||seen[k])return false;seen[k]=1;return true}).slice(0,40);
+    if(!S.cs.length){box.innerHTML='<p class="sugg-note">لا توجد شخصيات جديدة لاقتراحها.</p><div><button type="button" class="btn sm" data-act="cs-close">إغلاق</button></div>';return}
+    box.innerHTML='<div class="cs-head"><span class="sugg-note">الشخصيات من '+esc(res.src)+'</span><div><button type="button" class="btn sm" data-act="cs-all">تحديد الكل</button><button type="button" class="btn sm primary" data-act="cs-add">إضافة المحدد</button><button type="button" class="btn sm" data-act="cs-close">إغلاق</button></div></div>'+
+      '<div class="pick-list">'+S.cs.map(function(c,ix){
+        return '<label class="pick-row"><input type="checkbox" class="cs-cb" value="'+ix+'">'+avatarHtml(c.name,c.img,'foreign','sm')+'<span><strong>'+esc(c.name)+'</strong>'+(c.sub?'<small>'+esc(c.sub)+'</small>':'')+'</span></label>';
+      }).join('')+'</div>';
+  }).catch(function(){box.innerHTML='<p class="err">تعذر جلب الشخصيات. تأكد من الاتصال بالإنترنت وحاول لاحقاً.</p><div><button type="button" class="btn sm" data-act="cs-close">إغلاق</button></div>'});
+}
+function addSuggestedCast(){
+  var picks=$$('#cast-sugg .cs-cb:checked').map(function(c){return S.cs[+c.value]}).filter(Boolean);
+  if(!picks.length){toast('حدد شخصية واحدة على الأقل');return}
+  var have={};getCast().forEach(function(c){have[ckey(c.name)]=1});
+  $$('#f-cast .cast-row').forEach(function(r){if(!r.querySelector('.c-name').value.trim()&&!r.querySelector('.c-img').value.trim())r.remove()});
+  var n=0;
+  picks.forEach(function(c){var k=ckey(c.name);if(have[k])return;have[k]=1;addCastRow({name:c.name,img:c.img});n++});
+  $('#cast-sugg').hidden=true;
+  toast('أُضيفت '+n+(n===1?' شخصية':' شخصيات')+'. أضف تقييمك يدوياً إن أردت');
+}
+$('#f-title').addEventListener('input',function(){
+  clearTimeout(sugT);
+  var q=this.value.trim();
+  if(q.length<2){hideImdb();return}
+  sugT=setTimeout(function(){doImdbSearch(q)},450);
+});
+
+$('#f-tmdbkey').value=tmdbKey();
+$('#f-tmdbkey').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveTmdbKey()}});
+
+/* ---------- start ---------- */
+try{applyTheme(localStorage.getItem(THEME_KEY))}catch(e){}
+buildGenres();
+load();
+render();
+})();
+</script>
+</body>
+</html>
